@@ -284,7 +284,3 @@ Review the Revenue prediction.
 Review the Profit/Loss classification and confidence.
 Review the marketing funnel KPIs.
 Review the generated business interpretation.
-
-Press **Ctrl + S**.
-
-After this, your README is almost finished. The next section should be the **Project Structure + Conclusion**, and then we can move to the final notebook/folder cleanup.
