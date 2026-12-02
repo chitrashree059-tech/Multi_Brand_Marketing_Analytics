@@ -345,7 +345,6 @@ if submitted:
         classification_input = classification_input[
             classification_features
         ]
-
         # Predict Profit / Loss
         profit_prediction = classification_model.predict(
             classification_input
@@ -358,6 +357,17 @@ if submitted:
 
         confidence = max(profit_probability) * 100
 
+        # Calculate ROI using actual revenue and total acquisition cost
+        calculated_roi = (
+            revenue / total_acquisition_cost
+        ) - 1
+
+        # Determine actual business Profit / Loss status
+        if calculated_roi > 0:
+            business_status = "✅ PROFIT"
+        else:
+            business_status = "❌ LOSS"
+
         # -----------------------------
         # Business KPI Summary
         # -----------------------------
@@ -365,7 +375,7 @@ if submitted:
         st.divider()
         st.subheader("📊 Business KPI Summary")
 
-        kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+        kpi1, kpi2, kpi3, kpi4, kpi5 = st.columns(5)
 
         with kpi1:
             st.metric(
@@ -375,26 +385,27 @@ if submitted:
             )
 
         with kpi2:
-            status = (
-                "✅ PROFIT"
-                if profit_prediction == 1
-                else "❌ LOSS"
-            )
-
             st.metric(
-                "Campaign Status",
-                status,
+                "💵 Actual Revenue",
+                f"₹{revenue:,.2f}",
                 border=True
             )
 
         with kpi3:
             st.metric(
-                "🎯 Prediction Confidence",
-                f"{confidence:.2f}%",
+                "Campaign Status",
+                business_status,
                 border=True
             )
 
         with kpi4:
+            st.metric(
+                "🎯 Classifier Confidence",
+                f"{confidence:.2f}%",
+                border=True
+            )
+
+        with kpi5:
             st.metric(
                 "💸 Total Acquisition Cost",
                 f"₹{total_acquisition_cost:,.2f}",
@@ -438,19 +449,20 @@ if submitted:
         st.divider()
         st.subheader("💡 Business Interpretation")
 
-        if profit_prediction == 1:
+        # Business status based on calculated ROI
+        if calculated_roi > 0:
             st.success(
-                "The campaign is predicted to be profitable. "
-                "The current revenue and acquisition-cost relationship "
-                "indicates positive campaign performance."
+                "The campaign is profitable based on the actual revenue "
+                "and total acquisition cost."
             )
         else:
             st.warning(
-                "The campaign is predicted to make a loss. "
-                "Consider reducing acquisition cost or improving "
-                "conversions and revenue before scaling the campaign."
+                "The campaign is making a loss based on the actual revenue "
+                "and total acquisition cost. Consider reducing acquisition "
+                "cost or improving revenue before scaling the campaign."
             )
 
+        # Compare predicted revenue with total acquisition cost
         if predicted_revenue > total_acquisition_cost:
             st.info(
                 "💰 Predicted revenue is higher than the estimated "
@@ -462,6 +474,7 @@ if submitted:
                 "predicted revenue. Cost optimisation may be required."
             )
 
+        # Conversion performance
         if conversion_rate >= 50:
             st.info(
                 "📈 The lead-to-conversion rate is strong for the "
@@ -471,7 +484,6 @@ if submitted:
             st.info(
                 "📉 There may be an opportunity to improve the "
                 "lead-to-conversion rate."
-            
             )
 
 # -----------------------------
